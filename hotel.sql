@@ -1,0 +1,48 @@
+CREATE TABLE users (
+	id BIGINT AUTO_INCREMENT NOT NULL PRIMARY KEY, 
+    name VARCHAR(100) NOT NULL, 
+    email VARCHAR(150) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL, 
+    role ENUM('guest', 'admin') DEFAULT 'guest',
+    phone VARCHAR(30),
+    create_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    update_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP  ON UPDATE CURRENT_TIMESTAMP
+);
+    
+CREATE TABLE room_types (
+	id BIGINT AUTO_INCREMENT NOT NULL PRIMARY KEY, 
+	name VARCHAR(80) NOT NULL,
+    slug VARCHAR(80)  NOT NULL, 
+    description TEXT NOT NULL, 
+    price_per_night DECIMAL(10,2) NOT NULL, 
+    capacity TINYINT NOT NULL,
+    image_url VARCHAR(255) NULL, 
+    create_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    update_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP  ON UPDATE CURRENT_TIMESTAMP    
+);
+
+CREATE TABLE rooms(
+	id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, 
+	room_type_id BIGINT NOT NULL, 
+    number VARCHAR(10) NOT NULL UNIQUE,
+    floor TINYINT NOT NULL,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE, 
+    FOREIGN KEY (room_type_id) REFERENCES room_types(id)
+    ON DELETE RESTRICT ON UPDATE CASCADE
+);
+
+CREATE TABLE bookings(
+	id BIGINT AUTO_INCREMENT NOT NULL PRIMARY KEY, 
+    code VARCHAR(12) NULL, 
+	user_id BIGINT NOT NULL, 
+    room_id BIGINT NOT NULL,
+    check_in DATE NOT NULL, 
+    check_out DATE NOT NULL, 
+    status ENUM('pending', 'confirmed', 'cancelled') DEFAULT 'pending',
+    total DECIMAL(10,2) NOT NULL,
+    special_request TEXT NULL,
+    create_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    update_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP  ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id), 
+    FOREIGN KEY (room_id) REFERENCES rooms(id)
+);
